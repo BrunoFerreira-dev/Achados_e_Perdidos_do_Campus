@@ -1,3 +1,5 @@
+const path = require('path');
+
 class Importacoes {
     static importar() {
         return {
@@ -15,23 +17,38 @@ class Importacoes {
         }
     }
 }
-const importado = Importacoes.importar()
+const importado = Importacoes.importar();
 const app = importado.express();
 const porta = 3000;
 
 app.use(importado.express.urlencoded({ extended: true }));
 app.use(importado.express.json());
+app.use(importado.express.static(path.join(__dirname, '../Html')));
 
 app.post('/cadastro', async (req, res) => {
-    const {CPF,nome,email,senha,sexo,endereco,data_nasc} = req.body;
+    const { cpf, nome, Usuario, Senha, sexo, endereco, data_nascimento, telefone } = req.body;
     try {
-        const NovoUsuario = await importado.usuario.create({CPF: CPF, nome: nome, email: email, senha: senha, sexo: sexo, endereco: endereco, data_nasc: data_nasc});
+        const NovoUsuario = await importado.usuario.create({
+            CPF: cpf,
+            nome: nome,
+            email: Usuario,
+            senha: Senha,
+            sexo: sexo,
+            endereco: endereco,
+            data_nasc: data_nascimento
+        });
+
+        await importado.telefone.create({
+            numero: telefone,
+            CPF_usuario: cpf
+        });
+
         res.status(201).json({ message: 'Usuário criado com sucesso' });
     } catch (error) {
         console.error('Erro ao criar usuário:', error);
         res.status(500).json({ error: 'Erro ao criar usuário' });
     }
-});//o wendel tem que adicionar todos os campos de usuario para o cadastro
+});
 
 app.post('/login', async (req, res) => {
     try {
@@ -51,8 +68,6 @@ app.post('/login', async (req, res) => {
         res.status(500).json({ error: 'Erro ao realizar login' });
     }
 });
-
-
 
 importado.sequelize.sync().then(() => {
     console.log(`Banco de dados conectado com sucesso!`);
