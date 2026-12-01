@@ -18,7 +18,7 @@ body {
 }
 
 .container {
-    width: 420px;
+    width: 550px;
     background-color: transparent;
     border: 2px solid rgba(255, 255, 255, .2);
     border-radius: 10px;
@@ -29,7 +29,7 @@ body {
 }
 
 .container h1 {
-    font-size: 36px;
+    font-size: 40px;
     text-align: center;
 }
 
@@ -67,8 +67,17 @@ body {
 
 .remember-forgot {
     display: flex;
-    justify-content: space-between;
-    margin: -15px 0 15px 0;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: -30px 74px 15px 74px;
+}
+
+.sexo {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px;
+    margin: -30px 65px 20px 65px;
 }
 
 .remember-forgot label input {
