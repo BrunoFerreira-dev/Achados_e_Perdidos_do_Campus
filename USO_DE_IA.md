@@ -38,5 +38,5 @@ DATA: 23/11/2026
 INTEGRANTE: Wendel Gabriel
 FERRAMENTA: GEMINI
 FINALIDADE: AUXILIAR NA CRIAÇÃO DA TELA DE CADASTRO DE OBEJETOS
-PERGUNTAS: "ME AJUDE PASSO A PASSO A COMO FAZER A TELA DE CADASTRO DE OBJETOS COM BASE NO DER"
-APROVEITAMENTO: ele me ensinou passo a passo com funciona as tags para oque cada uma servia e não me deu o codigo ja pronto.
+PERGUNTAS: "como posso deixar os inputs um ao lado do outro na div"
+APROVEITAMENTO: ele me ensinou passo a passo como funciona as tags para oque cada uma servia e não me deu o codigo ja pronto.

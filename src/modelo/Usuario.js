@@ -1,10 +1,11 @@
 const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/banco');
 const bcrypt = require('bcrypt');
 
 const Usuario = sequelize.define('Usuario', {
     CPF: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         primaryKey: true
     },
     nome: {
@@ -16,7 +17,7 @@ const Usuario = sequelize.define('Usuario', {
         allowNull: false,
         unique: true,
         validate: {
-        isEmail: true
+            isEmail: true
         }
     },
     senha: {
@@ -35,23 +36,25 @@ const Usuario = sequelize.define('Usuario', {
         type: DataTypes.DATE,
         allowNull: false
     }
-},{
+}, {
     hooks: {
-    beforeCreate: async (Usuario) => {
-      if (Usuario.senha) {
-        const salt = await bcrypt.genSalt(10);
-        Usuario.senha = await bcrypt.hash(Usuario.senha, salt);
-      }
+        beforeCreate: async (usuario) => {
+            if (usuario.senha) {
+                usuario.senha = await bcrypt.hash(usuario.senha, 10);
+            }
+        },
+
+        beforeUpdate: async (usuario) => {
+            if (usuario.changed('senha')) {
+                usuario.senha = await bcrypt.hash(usuario.senha, 10);
+            }
+        }
     },
-    beforeUpdate: async (Usuario) => {
-      if (Usuario.changed('senha')) {
-        const salt = await bcrypt.genSalt(10);
-        Usuario.senha = await bcrypt.hash(Usuario.senha, salt);
-      }
+    instanceMethods: {
+        validPassword: async function(senha) {
+            return await bcrypt.compare(senha, this.senha);
+        }
     }
-  }
-})
-Usuario.prototype.validPassword = async function(senha) {
-  return await bcrypt.compare(senha, this.senha);
-};
+});
+
 module.exports = Usuario;
