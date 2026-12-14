@@ -1,4 +1,5 @@
-
+const multer = require('multer');
+const upload = multer({ dest: 'uploads/' });
 const path = require('path');
 
 class Importacoes {
@@ -62,7 +63,7 @@ app.post('/cadastro', async (req, res) => {
 
         await transacao.commit();
 
-        return res.redirect('/login.html');
+        return res.redirect('/inicio.html');
 
     } catch (error) {
         await transacao.rollback();
@@ -102,6 +103,72 @@ app.post('/login', async (req, res) => {
         return res.status(500).send('Erro ao realizar login.');
     }
 });
+
+//minhas mudanças
+app.post('/objeto', upload.single('foto'), async (req, res) => {
+    const {
+        categoria_id,
+        data,
+        descricao,
+        local_nome,
+        local_endereco,
+        etiqueta_cor,
+        etiqueta_marca,
+        etiqueta_material
+    } = req.body;
+
+    const transacao = await importado.sequelize.transaction();
+
+    try {
+        const categoria = await importado.categoria.findById(categoria_id);
+
+        if (!categoria) {
+            await transacao.rollback();
+            return res.status(404).send('Categoria não encontrada.');
+        }
+
+        // 1. Cria o Local primeiro para obter o ID
+        // ATENÇÃO: Confira no seu arquivo src/modelo/Local.js se as colunas se chamam 'nome' e 'endereco'
+        const novoLocal = await importado.local.create({
+            nome: local_nome,
+            endereco: local_endereco
+        }, { transaction: transacao });
+
+        // 2. Cria o Objeto usando o id do novoLocal e da categoria
+        // ATENÇÃO: Confira no seu Objeto.js se há coluna para foto (ex: imagem ou foto) ou CPF_usuario
+        const novoObjeto = await importado.objeto.create({
+            descricao: descricao,
+            data_encontrado: data,
+            id_categoria: categoria.id,
+            id_local: novoLocal.id
+        }, { transaction: transacao });
+
+        // 3. (Opcional) Se quiser já salvar a Etiqueta e vincular ao Objeto:
+        /*
+        const novaEtiqueta = await importado.etiqueta.create({
+            cor: etiqueta_cor,
+            marca: etiqueta_marca,
+            material: etiqueta_material
+        }, { transaction: transacao });
+
+        await importado.EtiquetaObjeto.create({
+            id_objeto: novoObjeto.id,
+            id_etiqueta: novaEtiqueta.id
+        }, { transaction: transacao });
+        */
+
+        await transacao.commit();
+        return res.redirect('/inicio.html');
+
+    } catch (error) {
+        await transacao.rollback();
+        console.error('Erro ao cadastrar objeto:', error);
+        return res.status(500).send('Erro ao cadastrar objeto.');
+    }
+});
+
+
+//fim das minhas mudanças
 
 
 importado.sequelize.sync().then(() => {
