@@ -138,19 +138,6 @@ app.post('/objeto', upload.single('foto'), async (req, res) => {
             id_local: novoLocal.id
         }, { transaction: transacao });
 
-        /*
-        const novaEtiqueta = await importado.etiqueta.create({
-            cor: etiqueta_cor,
-            marca: etiqueta_marca,
-            material: etiqueta_material
-        }, { transaction: transacao });
-
-        await importado.EtiquetaObjeto.create({
-            id_objeto: novoObjeto.id,
-            id_etiqueta: novaEtiqueta.id
-        }, { transaction: transacao });
-        */
-
         await transacao.commit();
         return res.redirect('/inicio.html');
 
