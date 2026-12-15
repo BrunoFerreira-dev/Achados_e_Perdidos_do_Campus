@@ -16,7 +16,7 @@ const Local = sequelize.define('Local', {
         allowNull: false
     }
 }, {
-    freezeTableName: true // Garante que a tabela se chame 'Local' no banco
+    freezeTableName: true 
 });
 
 module.exports = Local;
