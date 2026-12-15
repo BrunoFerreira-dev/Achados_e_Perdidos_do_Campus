@@ -15,7 +15,6 @@ class Importacoes {
             etiqueta: require('../src/modelo/Etiqueta'),
             EtiquetaObjeto: require('../src/modelo/Etiqueta_Objeto'),
             categoria: require('../src/modelo/Categoria'),
-            //associacoes: require('../src/modelo/Associacoes')
         };
     }
 }
@@ -104,7 +103,7 @@ app.post('/login', async (req, res) => {
     }
 });
 
-//minhas mudanças
+
 app.post('/objeto', upload.single('foto'), async (req, res) => {
     const {
         categoria_id,
@@ -127,15 +126,11 @@ app.post('/objeto', upload.single('foto'), async (req, res) => {
             return res.status(404).send('Categoria não encontrada.');
         }
 
-        // 1. Cria o Local primeiro para obter o ID
-        // ATENÇÃO: Confira no seu arquivo src/modelo/Local.js se as colunas se chamam 'nome' e 'endereco'
         const novoLocal = await importado.local.create({
             nome: local_nome,
             endereco: local_endereco
         }, { transaction: transacao });
 
-        // 2. Cria o Objeto usando o id do novoLocal e da categoria
-        // ATENÇÃO: Confira no seu Objeto.js se há coluna para foto (ex: imagem ou foto) ou CPF_usuario
         const novoObjeto = await importado.objeto.create({
             descricao: descricao,
             data_encontrado: data,
@@ -143,7 +138,6 @@ app.post('/objeto', upload.single('foto'), async (req, res) => {
             id_local: novoLocal.id
         }, { transaction: transacao });
 
-        // 3. (Opcional) Se quiser já salvar a Etiqueta e vincular ao Objeto:
         /*
         const novaEtiqueta = await importado.etiqueta.create({
             cor: etiqueta_cor,
@@ -166,9 +160,6 @@ app.post('/objeto', upload.single('foto'), async (req, res) => {
         return res.status(500).send('Erro ao cadastrar objeto.');
     }
 });
-
-
-//fim das minhas mudanças
 
 
 importado.sequelize.sync().then(() => {
